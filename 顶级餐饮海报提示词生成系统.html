@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顶级餐饮海报提示词生成系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #a9a9a9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .input-section {
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #f8f8f8;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 15px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid #4e4e6d;
+            background: rgba(25, 25, 40, 0.7);
+            color: #fff;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #ff7e5f;
+            box-shadow: 0 0 0 3px rgba(255, 126, 95, 0.3);
+        }
+        
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #ff7e5f, #feb47b);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 126, 95, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 126, 95, 0.5);
+        }
+        
+        button:active {
+            transform: translateY(-1px);
+        }
+        
+        .rules {
+            background: rgba(255, 126, 95, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #ff7e5f;
+        }
+        
+        .rules h3 {
+            margin-bottom: 15px;
+            color: #ff7e5f;
+        }
+        
+        .rules ul {
+            list-style-type: none;
+        }
+        
+        .rules li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .rules li:before {
+            content: "•";
+            color: #ff7e5f;
+            position: absolute;
+            left: 0;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #fff;
+        }
+        
+        .copy-all-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-all-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .prompts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .prompt-card {
+            background: rgba(40, 40, 60, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .prompt-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+        }
+        
+        .prompt-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #e0e0e0;
+        }
+        
+        .copy-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            text-align: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .copy-btn.copied {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #ff7e5f;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            padding: 15px;
+            background: rgba(244, 67, 54, 0.2);
+            border-radius: 8px;
+            border-left: 4px solid #f44336;
+            margin-top: 15px;
+            color: #ffcdd2;
+        }
+        
+        @media (max-width: 768px) {
+            .input-container {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .prompts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>顶级餐饮海报提示词生成系统</h1>
+            <p class="subtitle">严格围绕您输入的餐饮名称，生成专业、精准的海报设计提示词</p>
+        </header>
+        
+        <section class="input-section">
+            <div class="input-group">
+                <label for="food-name">餐饮名称</label>
+                <div class="input-container">
+                    <input type="text" id="food-name" placeholder="例如：螺蛳粉、担担面、生煎包..." autocomplete="off">
+                    <button id="generate-btn">生成提示词</button>
+                </div>
+                <div class="error-message" id="error-message">请输入有效的餐饮名称</div>
+            </div>
+            
+            <div class="rules">
+                <h3>生成规则</h3>
+                <ul>
+                    <li>所有生成内容必须100%围绕用户输入关键词展开</li>
+                    <li>严禁替换为其他餐饮品类（如牛排、炸鸡、烤肉、汉堡等）</li>
+                    <li>若出现偏离关键词的内容，视为错误输出</li>
+                </ul>
+            </div>
+        </section>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在生成专业提示词，请稍候...</p>
+        </div>
+        
+        <section class="results-section" id="results-section">
+            <div class="results-header">
+                <h2 class="section-title">专业海报提示词</h2>
+                <button class="copy-all-btn" id="copy-all-btn">
+                    <i class="fas fa-copy"></i> 全部复制
+                </button>
+            </div>
+            
+            <div class="prompts-grid" id="prompts-grid">
+                <!-- 提示词卡片将通过JS动态生成 -->
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const foodNameInput = document.getElementById('food-name');
+            const generateBtn = document.getElementById('generate-btn');
+            const resultsSection = document.getElementById('results-section');
+            const loadingElement = document.getElementById('loading');
+            const promptsGrid = document.getElementById('prompts-grid');
+            const errorMessage = document.getElementById('error-message');
+            const copyAllBtn = document.getElementById('copy-all-btn');
+            
+            // 生成20个专业海报提示词
+            function generatePrompts(foodName) {
+                const prompts = [];
+                
+                // 扩展维度
+                const dimensions = {
+                    coreIngredients: getCoreIngredients(foodName),
+                    flavorStyles: getFlavorStyles(foodName),
+                    productionMethods: getProductionMethods(foodName),
+                    regionalFeatures: getRegionalFeatures(foodName),
+                    consumptionScenes: getConsumptionScenes(foodName),
+                    visualPerformances: getVisualPerformances(foodName)
+                };
+                
+                // 20个模板
+                const templates = [
+                    `正面展示的${foodName}，采用{dim1}，{dim2}工艺制作，具有{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `专业${foodName}海报设计，突出{dim1}和{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `诱人的${foodName}特写，{dim1}丰富，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `{dim5}场景下的${foodName}，{dim1}，{dim2}工艺，{dim3}，{dim4}，{dim6}。`,
+                    `传统风味的${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `现代风格的${foodName}海报，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `{dim4}特色${foodName}，{dim1}，{dim2}工艺，{dim3}，{dim5}，{dim6}。`,
+                    `精致摆盘的${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `街头风${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `高级餐厅${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `热气腾腾的${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `色彩鲜艳的${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `{dim4}地方${foodName}，{dim1}，{dim2}工艺，{dim3}，{dim5}，{dim6}。`,
+                    `家庭制作的${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `创新版${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `经典${foodName}海报，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `{dim5}氛围的${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim6}。`,
+                    `食材特写${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `手工制作${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`,
+                    `节日主题${foodName}，{dim1}，{dim2}，{dim3}，{dim4}，{dim5}，{dim6}。`
+                ];
+                
+                // 为每个模板生成提示词
+                templates.forEach(template => {
+                    const usedDimensions = {};
+                    const dimKeys = Object.keys(dimensions);
+                    
+                    // 随机选择维度值，确保不重复
+                    for (let i = 1; i <= 6; i++) {
+                        const dimKey = dimKeys[Math.floor(Math.random() * dimKeys.length)];
+                        const values = dimensions[dimKey];
+                        const value = values[Math.floor(Math.random() * values.length)];
+                        
+                        // 确保同一维度不在同一个提示词中重复使用
+                        if (!usedDimensions[dimKey]) {
+                            template = template.replace(`{dim${i}}`, value);
+                            usedDimensions[dimKey] = true;
+                        } else {
+                            i--; // 重试当前维度
+                        }
+                    }
+                    
+                    prompts.push(template);
+                });
+                
+                return prompts;
+            }
+            
+            // 核心食材维度
+            function getCoreIngredients(foodName) {
+                const category = getFoodCategory(foodName);
+                
+                switch(category) {
+                    case '粉面类':
+                        return [
+                            "优质大米制成的米粉",
+                            "手工制作的面条",
+                            "新鲜蔬菜和豆芽",
+                            "特制酱料和调味品",
+                            "精选肉类和海鲜"
+                        ];
+                    case '小吃类':
+                        return [
+                            "新鲜食材现做现卖",
+                            "秘制调料配方",
+                            "传统工艺原料",
+                            "精选优质食材",
+                            "独特配方配料"
+                        ];
+                    case '主食类':
+                        return [
+                            "优质大米或面粉",
+                            "新鲜蔬菜搭配",
+                            "精选肉类蛋白",
+                            "传统调味香料",
+                            "特色酱料组合"
+                        ];
+                    default:
+                        return [
+                            "新鲜优质食材",
+                            "传统配方原料",
+                            "特色调味品",
+                            "精选主料和辅料",
+                            "秘制配料组合"
+                        ];
+                }
+            }
+            
+            // 口味风格维度
+            function getFlavorStyles(foodName) {
+                const category = getFoodCategory(foodName);
+                
+                switch(category) {
+                    case '粉面类':
+                        return [
+                            "酸辣可口",
+                            "鲜香爽口",
+                            "浓郁醇厚",
+                            "麻辣鲜香",
+                            "清淡爽滑"
+                        ];
+                    case '小吃类':
+                        return [
+                            "酥脆可口",
+                            "香浓入味",
+                            "外酥里嫩",
+                            "咸香四溢",
+                            "甜而不腻"
+                        ];
+                    case '主食类':
+                        return [
+                            "咸鲜适口",
+                            "酱香浓郁",
+                            "清淡健康",
+                            "香辣开胃",
+                            "原汁原味"
+                        ];
+                    default:
+                        return [
+                            "风味独特",
+                            "口感丰富",
+                            "层次分明",
+                            "回味悠长",
+                            "地道正宗"
+                        ];
+                }
+            }
+            
+            // 制作工艺维度
+            function getProductionMethods(foodName) {
+                const category = getFoodCategory(foodName);
+                
+                switch(category) {
+                    case '粉面类':
+                        return [
+                            "手工揉制",
+                            "现煮现捞",
+                            "慢火熬制",
+                            "传统工艺",
+                            "独家秘方"
+                        ];
+                    case '小吃类':
+                        return [
+                            "现炸现做",
+                            "手工包制",
+                            "炭火烤制",
+                            "古法制作",
+                            "精心烹制"
+                        ];
+                    case '主食类':
+                        return [
+                            "大火快炒",
+                            "慢火炖煮",
+                            "蒸制工艺",
+                            "传统烹饪",
+                            "现代技法"
+                        ];
+                    default:
+                        return [
+                            "传统工艺制作",
+                            "手工精心制作",
+                            "现代技术改良",
+                            "古法秘制",
+                            "匠心打造"
+                        ];
+                }
+            }
+            
+            // 地域特色维度
+            function getRegionalFeatures(foodName) {
+                const category = getFoodCategory(foodName);
+                
+                switch(category) {
+                    case '粉面类':
+                        return [
+                            "南方特色风味",
+                            "巴蜀传统小吃",
+                            "江南水乡特色",
+                            "岭南地道美食",
+                            "西北特色面食"
+                        ];
+                    case '小吃类':
+                        return [
+                            "京津传统小吃",
+                            "江南特色点心",
+                            "川渝街头美食",
+                            "粤港精致点心",
+                            "西北特色风味"
+                        ];
+                    case '主食类':
+                        return [
+                            "东北家常味道",
+                            "江南精致主食",
+                            "川湘特色风味",
+                            "西北豪迈主食",
+                            "华南清淡风格"
+                        ];
+                    default:
+                        return [
+                            "地方特色美食",
+                            "传统地域风味",
+                            "家乡地道味道",
+                            "特色地方小吃",
+                            "区域代表美食"
+                        ];
+                }
+            }
+            
+            // 消费场景维度
+            function getConsumptionScenes(foodName) {
+                const category = getFoodCategory(foodName);
+                
+                switch(category) {
+                    case '粉面类':
+                        return [
+                            "街头小吃店",
+                            "快餐食堂",
+                            "夜市摊位",
+                            "特色面馆",
+                            "传统美食店"
+                        ];
+                    case '小吃类':
+                        return [
+                            "夜市小摊",
+                            "街边小店",
+                            "美食广场",
+                            "传统老店",
+                            "特色档口"
+                        ];
+                    case '主食类':
+                        return [
+                            "家常餐桌",
+                            "餐馆主食",
+                            "工作简餐",
+                            "聚会主食",
+                            "餐厅特色"
+                        ];
+                    default:
+                        return [
+                            "日常生活场景",
+                            "工作简餐时刻",
+                            "朋友聚会场合",
+                            "家庭用餐时光",
+                            "街头美食体验"
+                        ];
+                }
+            }
+            
+            // 视觉表现维度
+            function getVisualPerformances(foodName) {
+                const category = getFoodCategory(foodName);
+                
+                switch(category) {
+                    case '粉面类':
+                        return [
+                            "热气腾腾的诱人画面",
+                            "丰富配菜的色彩搭配",
+                            "汤汁浓郁的光泽感",
+                            "面条筋道的质感表现",
+                            "食材堆叠的层次美感"
+                        ];
+                    case '小吃类':
+                        return [
+                            "金黄酥脆的外观",
+                            "油亮诱人的光泽",
+                            "饱满馅料的剖面",
+                            "热气升腾的瞬间",
+                            "精致摆盘的美感"
+                        ];
+                    case '主食类':
+                        return [
+                            "颗粒分明的质感",
+                            "酱料均匀的包裹",
+                            "食材丰富的搭配",
+                            "热气腾腾的画面",
+                            "色彩诱人的呈现"
+                        ];
+                    default:
+                        return [
+                            "诱人的色彩表现",
+                            "热气腾腾的画面",
+                            "食材质感的细节",
+                            "精致摆盘的美感",
+                            "光泽诱人的视觉效果"
+                        ];
+                }
+            }
+            
+            // 根据餐饮名称判断类别
+            function getFoodCategory(foodName) {
+                if (foodName.includes('粉') || foodName.includes('面') || foodName.includes('线')) {
+                    return '粉面类';
+                } else if (foodName.includes('包') || foodName.includes('饺') || foodName.includes('饼') || foodName.includes('糕')) {
+                    return '小吃类';
+                } else if (foodName.includes('饭') || foodName.includes('粥') || foodName.includes('餐')) {
+                    return '主食类';
+                }
+                return '其他';
+            }
+            
+            // 生成按钮点击事件
+            generateBtn.addEventListener('click', function() {
+                const foodName = foodNameInput.value.trim();
+                
+                if (!foodName) {
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                errorMessage.style.display = 'none';
+                loadingElement.style.display = 'block';
+                resultsSection.style.display = 'none';
+                
+                // 模拟生成过程
+                setTimeout(() => {
+                    loadingElement.style.display = 'none';
+                    resultsSection.style.display = 'block';
+                    
+                    // 生成提示词
+                    const prompts = generatePrompts(foodName);
+                    promptsGrid.innerHTML = '';
+                    
+                    // 创建提示词卡片
+                    prompts.forEach((prompt, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'prompt-card';
+                        card.innerHTML = `
+                            <p class="prompt-text">${prompt}</p>
+                            <button class="copy-btn" data-index="${index}">复制提示词</button>
+                        `;
+                        promptsGrid.appendChild(card);
+                    });
+                    
+                    // 添加复制功能
+                    document.querySelectorAll('.copy-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const index = this.getAttribute('data-index');
+                            const text = prompts[index];
+                            
+                            navigator.clipboard.writeText(text).then(() => {
+                                this.textContent = '✓ 已复制';
+                                this.classList.add('copied');
+                                
+                                setTimeout(() => {
+                                    this.textContent = '复制提示词';
+                                    this.classList.remove('copied');
+                                }, 2000);
+                            });
+                        });
+                    });
+                }, 1500);
+            });
+            
+            // 全部复制按钮
+            copyAllBtn.addEventListener('click', function() {
+                const prompts = [];
+                document.querySelectorAll('.prompt-text').forEach(el => {
+                    prompts.push(el.textContent);
+                });
+                
+                const textToCopy = prompts.join('\n\n');
+                
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    copyAllBtn.textContent = '✓ 全部已复制';
+                    
+                    setTimeout(() => {
+                        copyAllBtn.textContent = '全部复制';
+                    }, 2000);
+                });
+            });
+            
+            // 按Enter键触发生成
+            foodNameInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    generateBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
